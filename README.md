@@ -1,118 +1,181 @@
-# Highly Available Web Application Using Terraform
+# Highly Available Web Application Using Terraform on AWS
 
 ## Project Overview
 
-This project defines a highly available web application infrastructure on AWS using Terraform.
+This project demonstrates how to deploy a highly available web application on AWS using Terraform.
 
-The architecture uses Amazon EC2, an Application Load Balancer, and an Auto Scaling Group across two Availability Zones.
+The infrastructure runs Nginx web servers on Amazon EC2 instances across two Availability Zones.
 
-**Current Status:** Terraform configuration completed and validated locally. AWS deployment and failure-recovery testing are pending.
+An Application Load Balancer distributes incoming HTTP traffic, while an Auto Scaling Group maintains the required number of EC2 instances and replaces unhealthy instances automatically.
 
 ## Technologies Used
 
 - Terraform
-- AWS EC2
-- Application Load Balancer
-- Auto Scaling Group
+- Amazon Web Services (AWS)
+- Amazon EC2
+- Application Load Balancer (ALB)
+- Auto Scaling Group (ASG)
 - Amazon VPC
 - Security Groups
 - Amazon Linux 2023
 - Nginx
+- Git and GitHub
 
 ## Architecture
 
-Internet
-    |
+Internet Users
+       |
+       v
 Application Load Balancer
-    |
-Target Group
-    |
-Auto Scaling Group
-    |
-    |------------------|
-    |                  |
-EC2 Instance 1     EC2 Instance 2
-Availability Zone A Availability Zone B
+       |
+       v
+    Target Group
+       |
+       v
+ Auto Scaling Group
+       |
+       +--------------------+
+       |                    |
+       v                    v
+ EC2 Instance 1        EC2 Instance 2
+ ap-south-1a           ap-south-1b
+       |                    |
+       +--------------------+
+                |
+                v
+          AWS VPC Network
 
-## Features
+## Infrastructure Configuration
 
-- Infrastructure as Code using Terraform
-- Custom VPC
-- Two public subnets across different Availability Zones
-- Internet Gateway and routing
-- Security groups for ALB and EC2
-- EC2 Launch Template
-- Automated Nginx installation using user data
-- Application Load Balancer
-- HTTP health checks
-- Auto Scaling Group configured for two instances
+| Component | Configuration |
+|-----------|---------------|
+| AWS Region | ap-south-1 (Mumbai) |
+| VPC CIDR | 10.0.0.0/16 |
+| Public Subnet 1 | 10.0.1.0/24 |
+| Public Subnet 2 | 10.0.2.0/24 |
+| Availability Zones | ap-south-1a, ap-south-1b |
+| EC2 Instance Type | t3.micro |
+| Desired Capacity | 2 |
+| Minimum Capacity | 2 |
+| Maximum Capacity | 2 |
+| Operating System | Amazon Linux 2023 |
+| Web Server | Nginx |
+| ALB Listener | HTTP Port 80 |
+| Health Check | HTTP / |
 
-## Project Files
+## Terraform Project Structure
 
-- `provider.tf`: AWS provider configuration
-- `vpc.tf`: VPC and subnet definitions
-- `network.tf`: Internet Gateway and route tables
-- `security-groups.tf`: Network security rules
-- `launch-template.tf`: EC2 launch configuration
-- `userdata.sh`: Nginx installation and website setup
-- `alb.tf`: Load Balancer and target group
-- `autoscaling.tf`: Auto Scaling Group
-- `outputs.tf`: Infrastructure outputs
+- `provider.tf` - AWS provider configuration
+- `vpc.tf` - VPC and subnets
+- `network.tf` - Internet Gateway and routing
+- `security-groups.tf` - ALB and EC2 security groups
+- `launch-template.tf` - EC2 launch template
+- `userdata.sh` - Nginx installation and webpage
+- `alb.tf` - Application Load Balancer and Target Group
+- `autoscaling.tf` - Auto Scaling Group
+- `outputs.tf` - Terraform outputs
 
-## Local Validation
+## Deployment Steps
 
-Initialize Terraform:
+### 1. Initialize Terraform
 
 ```bash
 terraform init
 ```
 
-Format configuration:
+### 2. Format Terraform Code
 
 ```bash
 terraform fmt
 ```
 
-Validate configuration:
+### 3. Validate Configuration
 
 ```bash
 terraform validate
 ```
 
-## Deployment
-
-Deployment to AWS is planned after reviewing estimated costs and configuring billing alerts.
-
-The following commands will be used after AWS authentication is configured:
+### 4. Preview Infrastructure
 
 ```bash
 terraform plan
+```
+
+### 5. Deploy Infrastructure
+
+```bash
 terraform apply
 ```
 
-## Testing Plan
+### 6. Get Website URL
 
-1. Access the application using the ALB DNS name.
-2. Verify that both EC2 instances are healthy.
-3. Terminate one EC2 instance.
-4. Observe Auto Scaling launch a replacement instance.
-5. Verify application availability during recovery.
+```bash
+terraform output -raw website_url
+```
 
-## Cleanup
+## High Availability Testing
 
-After testing:
+The following tests were successfully performed:
+
+1. Deployed two EC2 instances across separate Availability Zones.
+2. Verified that both instances passed their health checks.
+3. Accessed the Nginx website through the Application Load Balancer.
+4. Manually terminated one EC2 instance.
+5. Verified that Auto Scaling launched a replacement instance.
+6. Confirmed that the replacement became healthy.
+7. Verified that two healthy targets were available after recovery.
+
+## Project Screenshots
+## Project Screenshots
+
+The following screenshots document the AWS infrastructure,
+web application deployment, and high-availability testing.
+
+### 1. Working Website
+
+![Working Website](screenshots/01-working-website.png)
+
+### 2. EC2 Instances Across Two Availability Zones
+
+![EC2 Instances](screenshots/02-ec2-instances.png)
+
+### 3. Healthy Application Load Balancer Targets
+
+![Healthy ALB Targets](screenshots/03-healthy-targets.png)
+
+### 4. Auto Scaling Recovery
+
+![Auto Scaling Recovery](screenshots/05-autoscaling-replacement.png)
+
+## Infrastructure Cleanup
+
+After completing the tests, the AWS infrastructure was destroyed using:
 
 ```bash
 terraform destroy
 ```
 
-Verify that all billable resources have been removed.
+Cleanup was verified using:
 
-## Project Status
+```bash
+terraform state list
+```
 
-- [x] Terraform configuration created
-- [x] Local validation completed
-- [ ] AWS infrastructure deployed
-- [ ] Application tested
-- [ ] EC2 failure and recovery tested
-- [ ] Infrastructure destroyed after testing
+The AWS Console was also checked to confirm that no project EC2 instances, Auto Scaling Groups, or Application Load Balancers remained running.
+
+## Key Learnings
+
+- Infrastructure as Code using Terraform
+- AWS VPC networking and subnet configuration
+- Deploying EC2 instances across Availability Zones
+- Application Load Balancer configuration
+- Auto Scaling Group health checks and recovery
+- IAM permissions and service-linked roles
+- Terraform state management
+- AWS cost monitoring and infrastructure cleanup
+
+## Author
+
+Anjali S Ballari
+
+GitHub: https://github.com/anjaliballari11
